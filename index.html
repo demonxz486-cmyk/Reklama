@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BotAds Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--tg-theme-bg-color, #f8fafc);
+            color: var(--tg-theme-text-color, #0f172a);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            background: var(--tg-theme-secondary-bg-color, #ffffff);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .glass-card:active { transform: scale(0.98); }
+        .btn-primary {
+            background: var(--tg-theme-button-color, #2563eb);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+        .custom-shadow { box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.07); }
+        .tab-active { border-bottom: 3px solid var(--tg-theme-button-color, #2563eb); color: var(--tg-theme-button-color, #2563eb); }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="p-4">
+    <header class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">BotAds<span class="text-blue-500">.</span></h1>
+            <p class="text-xs opacity-60 font-medium uppercase">Marketplace</p>
+        </div>
+        <div class="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-full text-xs font-bold">
+            1,250 ₽
+        </div>
+    </header>
+
+    <nav class="flex border-b border-gray-100 mb-6">
+        <button onclick="showTab('market')" id="tab-market" class="flex-1 pb-3 font-semibold text-sm tab-active transition-all">Маркетплейс</button>
+        <button onclick="showTab('add')" id="tab-add" class="flex-1 pb-3 font-semibold text-sm opacity-50 transition-all">Разместить</button>
+    </nav>
+
+    <div id="market-tab" class="space-y-4">
+        <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold opacity-70 uppercase tracking-widest">Топ выбор</h2>
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 opacity-50"></i>
+        </div>
+        <div id="ads-list" class="grid grid-cols-1 gap-4">
+            <!-- Список ботов загрузится здесь -->
+        </div>
+    </div>
+
+    <div id="add-tab" class="hidden animate-slide-up">
+        <div class="glass-card rounded-2xl p-6 custom-shadow">
+            <h2 class="text-xl font-bold mb-4">Добавить свой бот</h2>
+            <form id="ad-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold opacity-60 mb-1 ml-1">НАЗВАНИЕ БОТА</label>
+                    <input type="text" id="bot-name" placeholder="Напр: CryptoHelper" class="w-full p-3 rounded-xl border-0 bg-gray-100 focus:ring-2 focus:ring-blue-500 text-slate-900 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold opacity-60 mb-1 ml-1">ССЫЛКА</label>
+                    <input type="text" id="bot-link" placeholder="@my_bot" class="w-full p-3 rounded-xl border-0 bg-gray-100 focus:ring-2 focus:ring-blue-500 text-slate-900 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold opacity-60 mb-1 ml-1">КАТЕГОРИЯ</label>
+                    <select id="bot-category" class="w-full p-3 rounded-xl border-0 bg-gray-100 focus:ring-2 focus:ring-blue-500 text-slate-900 text-sm">
+                        <option>Утилиты</option>
+                        <option>Финансы</option>
+                        <option>Развлечения</option>
+                        <option>Нейросети</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold opacity-60 mb-1 ml-1">ОПИСАНИЕ</label>
+                    <textarea id="bot-desc" rows="3" placeholder="Что умеет ваш бот?" class="w-full p-3 rounded-xl border-0 bg-gray-100 focus:ring-2 focus:ring-blue-500 text-slate-900 text-sm" required></textarea>
+                </div>
+                <button type="submit" class="w-full py-4 rounded-xl btn-primary font-bold shadow-lg shadow-blue-500/30 active:scale-95 transition-transform">
+                    Опубликовать за 500 ₽
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        lucide.createIcons();
+
+        function showTab(tab) {
+            document.getElementById('market-tab').classList.toggle('hidden', tab !== 'market');
+            document.getElementById('add-tab').classList.toggle('hidden', tab !== 'add');
+            
+            document.getElementById('tab-market').className = tab === 'market' 
+                ? 'flex-1 pb-3 font-semibold text-sm tab-active transition-all' 
+                : 'flex-1 pb-3 font-semibold text-sm opacity-50 transition-all';
+            
+            document.getElementById('tab-add').className = tab === 'add' 
+                ? 'flex-1 pb-3 font-semibold text-sm tab-active transition-all' 
+                : 'flex-1 pb-3 font-semibold text-sm opacity-50 transition-all';
+        }
+
+        async function loadAds() {
+            try {
+                const response = await fetch('/api/ads');
+                const ads = await response.json();
+                const container = document.getElementById('ads-list');
+                container.innerHTML = '';
+                
+                ads.forEach((ad, index) => {
+                    container.innerHTML += `
+                        <div class="glass-card p-4 rounded-2xl custom-shadow animate-slide-up" style="animation-delay: ${index * 0.1}s">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-2xl">
+                                    ${ad.icon || '🤖'}
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h3 class="font-bold text-base">${ad.name}</h3>
+                                        <div class="flex items-center text-yellow-500 text-[10px] font-bold">
+                                            <i data-lucide="star" class="w-3 h-3 fill-current mr-0.5"></i>
+                                            ${ad.rating}
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] font-semibold text-blue-500 uppercase mt-0.5">${ad.category}</p>
+                                </div>
+                            </div>
+                            <p class="text-sm mt-3 opacity-70 leading-relaxed">${ad.desc}</p>
+                            <div class="mt-4 flex justify-between items-center">
+                                <span class="text-xs font-bold opacity-40">${ad.price}</span>
+                                <a href="https://t.me/${ad.link.replace('@','')}" target="_blank" 
+                                   class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg">Открыть</a>
+                            </div>
+                        </div>
+                    `;
+                });
+                lucide.createIcons();
+            } catch (err) {
+                console.error('Load error:', err);
+            }
+        }
+
+        document.getElementById('ad-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = e.target.querySelector('button');
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Загрузка...';
+
+            const newAd = {
+                name: document.getElementById('bot-name').value,
+                link: document.getElementById('bot-link').value,
+                category: document.getElementById('bot-category').value,
+                desc: document.getElementById('bot-desc').value
+            };
+
+            try {
+                const response = await fetch('/api/ads', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newAd)
+                });
+
+                if (response.ok) {
+                    tg.showConfirm('Бот отправлен на модерацию! Хотите вернуться в маркет?', (ok) => {
+                        if(ok) showTab('market');
+                    });
+                    loadAds();
+                    e.target.reset();
+                } else {
+                    tg.showAlert('Ошибка при сохранении.');
+                }
+            } catch (err) {
+                tg.showAlert('Сетевая ошибка');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Опубликовать за 500 ₽';
+            }
+        });
+
+        loadAds();
+    </script>
+</body>
+</html>
